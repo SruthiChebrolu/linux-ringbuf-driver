@@ -1,0 +1,34 @@
+name: Build, load and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kernel-module:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kernel headers
+        run: sudo apt-get update && sudo apt-get install -y linux-headers-$(uname -r) build-essential
+      - name: Build module and test program (warnings shown)
+        run: make all W=1
+      - name: Module info
+        run: modinfo ./ringbuf.ko
+      - name: Load, run user-space tests, unload
+        run: make check
+      - name: Kernel log
+        if: always()
+        run: sudo dmesg | grep -i ringbuf || true
+
+  checkpatch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux kernel coding style (checkpatch.pl)
+        run: |
+          curl -sSfLo checkpatch.pl https://raw.githubusercontent.com/torvalds/linux/master/scripts/checkpatch.pl
+          curl -sSfLo spelling.txt https://raw.githubusercontent.com/torvalds/linux/master/scripts/spelling.txt
+          curl -sSfLo const_structs.checkpatch https://raw.githubusercontent.com/torvalds/linux/master/scripts/const_structs.checkpatch
+          perl checkpatch.pl --no-tree --strict -f ringbuf.c || true
