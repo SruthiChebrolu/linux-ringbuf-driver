@@ -61,3 +61,7 @@ GitHub Actions builds the module against the runner's kernel, loads it, runs the
 ## License
 
 GPL-2.0 for the kernel module (required for kernel modules); MIT for the tests.
+
+## Author
+
+Venkata Sai Sruthi Chebrolu · [Portfolio](https://sruthichebrolu.github.io) · [LinkedIn](https://www.linkedin.com/in/venkata10)
